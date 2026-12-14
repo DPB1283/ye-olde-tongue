@@ -644,7 +644,8 @@ def main():
 
     if args.update:
         print("Summoning the newest scrolls from the ether...")
-        cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "--quiet", DOWNLOAD_URL]
+        cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "--quiet",
+               "--disable-pip-version-check", DOWNLOAD_URL]
         code = subprocess.call(cmd)
         print("Huzzah! Thou hast the newest version." if code == 0
               else "Alas, the update failed. Try: " + " ".join(cmd))
