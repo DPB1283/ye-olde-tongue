@@ -1,7 +1,7 @@
 # Ye Olde Tongue installer for Windows.
-#   irm https://raw.githubusercontent.com/GITHUB_USER/ye-olde-tongue/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/DPB1283/ye-olde-tongue/main/install.ps1 | iex
 $ErrorActionPreference = 'Stop'
-$url = 'https://github.com/GITHUB_USER/ye-olde-tongue/archive/refs/heads/main.zip'
+$url = 'https://github.com/DPB1283/ye-olde-tongue/archive/refs/heads/main.zip'
 
 function Find-Python {
     foreach ($name in 'py', 'python', 'python3') {

@@ -24,7 +24,7 @@ from . import __version__
 
 HERE = Path(__file__).resolve().parent
 BANK_DIR = HERE / "bank"
-REPO = "GITHUB_USER/ye-olde-tongue"  # where --update downloads from
+REPO = "DPB1283/ye-olde-tongue"  # where --update downloads from
 DOWNLOAD_URL = f"https://github.com/{REPO}/archive/refs/heads/main.zip"
 
 # ---------------------------------------------------------------- bank loading

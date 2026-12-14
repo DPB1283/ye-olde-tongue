@@ -20,17 +20,17 @@ You need [Python 3.8+](https://www.python.org/downloads/). Then paste one line:
 
 **Windows (PowerShell)**
 ```powershell
-irm https://raw.githubusercontent.com/GITHUB_USER/ye-olde-tongue/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/DPB1283/ye-olde-tongue/main/install.ps1 | iex
 ```
 
 **macOS / Linux**
 ```sh
-curl -fsSL https://raw.githubusercontent.com/GITHUB_USER/ye-olde-tongue/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/DPB1283/ye-olde-tongue/main/install.sh | sh
 ```
 
 **Or with pip directly**
 ```
-pip install https://github.com/GITHUB_USER/ye-olde-tongue/archive/refs/heads/main.zip
+pip install https://github.com/DPB1283/ye-olde-tongue/archive/refs/heads/main.zip
 ```
 
 To get the newest words later, run `medieval --update`.
@@ -85,7 +85,7 @@ a separate file too.
 ## Run from source
 
 ```
-git clone https://github.com/GITHUB_USER/ye-olde-tongue
+git clone https://github.com/DPB1283/ye-olde-tongue
 cd ye-olde-tongue
 pip install -e .
 ```

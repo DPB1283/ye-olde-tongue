@@ -21,7 +21,7 @@ medieval = "medieval_speak.cli:main"
 olde = "medieval_speak.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/GITHUB_USER/ye-olde-tongue"
+Homepage = "https://github.com/DPB1283/ye-olde-tongue"
 
 [tool.setuptools]
 packages = ["medieval_speak"]

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Ye Olde Tongue installer for macOS / Linux.
-#   curl -fsSL https://raw.githubusercontent.com/GITHUB_USER/ye-olde-tongue/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/DPB1283/ye-olde-tongue/main/install.sh | sh
 set -e
-URL="https://github.com/GITHUB_USER/ye-olde-tongue/archive/refs/heads/main.zip"
+URL="https://github.com/DPB1283/ye-olde-tongue/archive/refs/heads/main.zip"
 
 if command -v pipx >/dev/null 2>&1; then
     pipx install --force "$URL"
