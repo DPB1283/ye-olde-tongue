@@ -1,0 +1,291 @@
+# FLOURISHES - random extras sprinkled onto sentences at level 2 and 3.
+# One item per line under each [section]. Openers ending in "," flow into the sentence.
+
+[openers]
+Hark!
+Prithee,
+Verily,
+Forsooth,
+Lo!
+Behold!
+Hear ye, hear ye!
+Good gentles,
+By my troth,
+Marry,
+Zounds!
+Gadzooks!
+Odds bodkins!
+Egad!
+In sooth,
+Methinks
+By the saints,
+Upon mine honour,
+God's teeth!
+Huzzah!
+Alas,
+Lend me thine ears!
+Hark, a word!
+By the beard of my father,
+Odds fish!
+'Sblood!
+Fie!
+Oyez, oyez!
+Ho there!
+Mark my words,
+As the bards do sing,
+By Saint George,
+In faith,
+Good morrow!
+Pray hearken,
+Soft!
+Well met!
+By my halidom,
+Ye gods!
+Sirrah,
+O!
+
+[question_openers]
+Pray tell,
+Prithee,
+Tell me true,
+I beseech thee,
+Hark,
+By my troth,
+Forsooth,
+Good sir,
+I must know,
+
+[closers]
+forsooth
+m'lord
+m'lady
+good sir
+verily
+I say
+by my troth
+upon mine honour
+huzzah
+and that is the truth of it
+or may I be struck by lightning
+by the beard of Merlin
+as the prophecy foretold
+hey nonny nonny
+I trow
+good gentles
+in sooth
+and so it shall be
+mark my words
+lest the dragons hear
+by the king's own codpiece
+and I'll hear naught otherwise
+fair traveller
+my liege
+so sayeth I
+as sure as the plague is itchy
+by my grandmother's goat
+or I'm a Dutchman's donkey
+and the serfs agree
+as the scrolls foretold
+on the honour of my horse
+lest the bards mock us
+God save the king
+huzzah, huzzah
+by my halidom
+and may the turnips bless thee
+
+[question_closers]
+pray tell
+I beseech thee
+prithee
+good sir
+if thou wouldst be so kind
+m'lord
+I wonder
+by thy troth
+fair stranger
+or am I a fool
+
+[exclaims]
+Huzzah!
+Zounds!
+Gadzooks!
+By my beard!
+Egad!
+Forsooth!
+'Sblood!
+Odds bodkins!
+God's teeth!
+Fie!
+Alack!
+Hey nonny nonny!
+*bangs tankard upon the table*
+*the lute player stops playing*
+*a goat bleats in the distance*
+*horse whinnies dramatically*
+
+# ---- insult generator: "Thou [adj1] [adj2] [noun]!" ------------------------
+
+[insult_adj1]
+artless
+bawdy
+beslubbering
+bootless
+churlish
+cockered
+clouted
+craven
+currish
+dankish
+dissembling
+droning
+errant
+fawning
+fobbing
+froward
+frothy
+gleeking
+goatish
+gorbellied
+impertinent
+infectious
+jarring
+loggerheaded
+lumpish
+mammering
+mangled
+mewling
+paunchy
+pribbling
+puking
+puny
+qualling
+rank
+reeky
+roguish
+saucy
+spleeny
+spongy
+surly
+tottering
+unmuzzled
+vain
+venomed
+villainous
+warped
+wayward
+weedy
+yeasty
+scurvy
+mouldy
+witless
+cheese-scented
+turnip-stealing
+
+[insult_adj2]
+base-court
+bat-fowling
+beef-witted
+beetle-headed
+boil-brained
+clapper-clawed
+clay-brained
+crook-pated
+dismal-dreaming
+dizzy-eyed
+dog-hearted
+dread-bolted
+earth-vexing
+elf-skinned
+fat-kidneyed
+fen-sucked
+flap-mouthed
+fly-bitten
+folly-fallen
+fool-born
+full-gorged
+guts-griping
+half-faced
+hasty-witted
+hedge-born
+hell-hated
+idle-headed
+ill-breeding
+ill-nurtured
+knotty-pated
+milk-livered
+motley-minded
+onion-eyed
+plume-plucked
+pottle-deep
+pox-marked
+reeling-ripe
+rough-hewn
+rude-growing
+rump-fed
+sheep-biting
+spur-galled
+swag-bellied
+tardy-gaited
+tickle-brained
+toad-spotted
+weather-bitten
+lily-livered
+pigeon-hearted
+turnip-brained
+goblin-faced
+mutton-headed
+porridge-witted
+
+[insult_nouns]
+apple-john
+baggage
+barnacle
+bladder
+boar-pig
+bugbear
+bum-bailey
+canker-blossom
+clack-dish
+clotpole
+coxcomb
+codpiece
+dewberry
+flap-dragon
+foot-licker
+fustilarian
+giglet
+gudgeon
+haggard
+harpy
+hedge-pig
+horn-beast
+hugger-mugger
+joithead
+lout
+maggot-pie
+malt-worm
+mammet
+measle
+minnow
+miscreant
+moldwarp
+mumble-news
+nut-hook
+pigeon-egg
+pignut
+puttock
+pumpion
+ratsbane
+scut
+varlet
+vassal
+whey-face
+wagtail
+knave
+turnip
+goat-herder
+dung-beetle
+toad
+pustule
+mud-puddle
+cabbage

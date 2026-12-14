@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ye-olde-tongue"
+dynamic = ["version"]
+description = "Turn modern text into gloriously silly medieval speech, right in your terminal."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["medieval", "shakespeare", "translator", "fun", "cli"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Topic :: Games/Entertainment",
+]
+
+[project.scripts]
+medieval = "medieval_speak.cli:main"
+olde = "medieval_speak.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/GITHUB_USER/ye-olde-tongue"
+
+[tool.setuptools]
+packages = ["medieval_speak"]
+
+[tool.setuptools.dynamic]
+version = { attr = "medieval_speak.__version__" }
+
+[tool.setuptools.package-data]
+medieval_speak = ["bank/*.txt"]
