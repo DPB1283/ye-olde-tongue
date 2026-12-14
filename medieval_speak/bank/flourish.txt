@@ -123,6 +123,37 @@ Hey nonny nonny!
 *a goat bleats in the distance*
 *horse whinnies dramatically*
 
+[interjections]
+verily
+forsooth
+I say
+by my troth
+mark thee
+in sooth
+prithee
+marry
+God wot
+in faith
+hark
+I warrant thee
+by my halidom
+gadzooks
+
+[stage]
+*doffs cap*
+*bows deeply*
+*strums lute dramatically*
+*spits upon the ground*
+*a rooster crows*
+*shakes fist at the heavens*
+*quaffs ale*
+*twirls moustache*
+*the peasants gasp*
+*falls off horse*
+*a lone bard weeps*
+*rings a great bell*
+*slams tankard down*
+
 # ---- insult generator: "Thou [adj1] [adj2] [noun]!" ------------------------
 
 [insult_adj1]

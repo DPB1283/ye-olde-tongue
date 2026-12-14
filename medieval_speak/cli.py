@@ -4,7 +4,7 @@ Ye Olde Tongue - turneth thy modern babble into gloriously daft medieval speech.
 
     medieval                     interactive mode (type, get medieval back)
     medieval how are you bro     translate the words after the command
-    medieval -l 3 hello there    level 1 = light, 2 = normal, 3 = unhinged
+    medieval -l 5 hello there    1 light, 2 normal, 3 thick (default), 4 ye olde, 5 unhinged
     echo hi | medieval           translate piped text
     medieval --insult            hurl a random insult
     medieval --stats             count the word bank
@@ -247,8 +247,85 @@ def match_case(orig, rep):
 # ---------------------------------------------------------------- translation
 
 
+LEVEL_NAMES = {1: "light", 2: "normal", 3: "thick", 4: "ye olde", 5: "unhinged"}
+# per level: chance to skip an option that is just the original word,
+# opener / closer / exclaim chances, insult-closer chance, mid-sentence interjection chance
+LEVELS = {
+    1: dict(avoid=0.0, open=0.0, close=0.0, excl=0.0, insult=0.0, mid=0.0),
+    2: dict(avoid=0.6, open=0.25, close=0.25, excl=0.25, insult=0.0, mid=0.0),
+    3: dict(avoid=0.95, open=0.45, close=0.4, excl=0.4, insult=0.1, mid=0.1),
+    4: dict(avoid=1.0, open=0.65, close=0.55, excl=0.5, insult=0.2, mid=0.3),
+    5: dict(avoid=1.0, open=0.95, close=0.85, excl=0.8, insult=0.5, mid=0.6),
+}
+PAST_IRREGULAR = {
+    "smite": "smote", "slay": "slew", "speak": "spake", "take": "took", "give": "gave",
+    "go": "went", "see": "saw", "bear": "bore", "behold": "beheld", "flee": "fled",
+    "hold": "held", "bring": "brought", "buy": "bought", "fight": "fought", "think": "thought",
+    "make": "made", "get": "got", "run": "ran", "eat": "ate", "drink": "drank", "sing": "sang",
+    "swim": "swam", "write": "wrote", "ride": "rode", "fly": "flew", "wear": "wore",
+    "break": "broke", "steal": "stole", "forsake": "forsook", "strike": "struck", "sit": "sat",
+    "stand": "stood", "win": "won", "lose": "lost", "find": "found", "tell": "told",
+    "say": "said", "know": "knew", "grow": "grew", "throw": "threw", "come": "came",
+    "begin": "began", "do": "did", "have": "had", "keep": "kept", "sleep": "slept",
+    "weep": "wept", "creep": "crept", "seek": "sought", "teach": "taught", "catch": "caught",
+    "fall": "fell", "feel": "felt", "leave": "left", "lead": "led", "meet": "met",
+    "send": "sent", "spend": "spent", "build": "built", "dig": "dug", "hide": "hid",
+    "bite": "bit", "shake": "shook", "wake": "woke", "rise": "rose", "drive": "drove",
+    "cleave": "clove", "sup": "supped", "quaff": "quaffed",
+}
+# words the ye-olde speller leaves alone
+OLDE_SKIP = set("""the and for but not nor yet with from into onto upon unto this that than then
+them they their there these those what when where which while who whom whose will shall
+would could should must have hath hast had his her its our art thou thee thy thine ye
+are was were been being did does doth dost not was say said""".split())
+
+
+def ing(w):
+    lw = w.lower()
+    if lw.endswith("ie"):
+        return w[:-2] + "ying"
+    if lw.endswith("e") and not lw.endswith(("ee", "ye", "oe")):
+        return w[:-1] + "ing"
+    if double_last(lw):
+        return w + w[-1] + "ing"
+    return w + "ing"
+
+
+def past(w):
+    lw = w.lower()
+    if lw in PAST_IRREGULAR:
+        return PAST_IRREGULAR[lw]
+    if lw.endswith("e"):
+        return w + "d"
+    if len(lw) > 1 and lw.endswith("y") and lw[-2] not in "aeiou":
+        return w[:-1] + "ied"
+    if double_last(lw):
+        return w + w[-1] + "ed"
+    return w + "ed"
+
+
+def olde_spell(w):
+    """shop -> shoppe, old -> olde, magic -> magick, called -> call'd."""
+    lw = w.lower()
+    if lw.endswith("ic") and len(lw) > 4:
+        return w + "k"
+    if lw.endswith(("ness", "less")) and len(lw) > 6:
+        return w + "e"  # darknesse, uselesse
+    if lw.endswith("ful") and len(lw) > 5:
+        return w + "l"  # carefull
+    if re.fullmatch(r"[a-z]{2,}[^aeiouy]y", lw) and len(lw) >= 4:
+        return w[:-1] + "ie"  # very -> verie, happy -> happie
+    if re.fullmatch(r"[a-z]+[^aeiou]ed", lw) and len(lw) > 5 and not lw.endswith(("eed", "ied")):
+        return w[:-2] + "'d"
+    if re.fullmatch(r"[^aeiou]*[aeiou][bdgklmnprt]", lw) and 3 <= len(lw) <= 4:
+        return w + w[-1] + "e"  # shop -> shoppe, fun -> funne
+    if re.fullmatch(r"[a-z]*[aeiou](ld|nd|rld|wn|rk|st)", lw) and len(lw) <= 6:
+        return w + "e"  # old -> olde, land -> lande, town -> towne
+    return w
+
+
 class Translator:
-    def __init__(self, level=2, rng=None):
+    def __init__(self, level=3, rng=None):
         self.level = level
         self.rng = rng or random.Random()
         self.verbs = set(BASE_VERBS)
@@ -256,19 +333,24 @@ class Translator:
             for opt in WORDS.get(v, []):
                 self.verbs.add(opt.split(" ")[0].lower())
 
-    def pick(self, opts):
+    def pick(self, opts, orig=None):
+        """Random option; at higher levels skip the one that is just the original word."""
+        if orig is not None and len(opts) > 1:
+            alts = [o for o in opts if o.lower() != orig.lower()]
+            if alts and self.rng.random() < LEVELS[self.level]["avoid"]:
+                return self.rng.choice(alts)
         return self.rng.choice(opts)
 
     # --- single words
     def lookup(self, low):
         if low in WORDS:
-            return self.pick(WORDS[low])
+            return self.pick(WORDS[low], low)
         if "-" in low:  # know-it-all is a key; otherwise translate the pieces
             parts = [self.lookup(p) or p for p in low.split("-")]
             joined = "-".join(parts)
             return joined if joined != low else None
         if low.endswith("'s") and low[:-2] in WORDS:  # dad's -> father's
-            return self.pick(WORDS[low[:-2]]) + "'s"
+            return self.pick(WORDS[low[:-2]], low[:-2]) + "'s"
         cands = []  # hates -> hate before hat, goes -> go, flies -> fly
         if low.endswith("s") and not low.endswith(("ss", "us", "is")) and len(low) > 3:
             cands.append(low[:-1])
@@ -278,12 +360,24 @@ class Translator:
             cands.append(low[:-3] + "y")
         for stem in cands:
             if stem in BASE_VERBS:  # he wants -> he desireth
-                rep = self.pick(WORDS[stem]) if stem in WORDS else stem
+                rep = self.pick(WORDS[stem], stem) if stem in WORDS else stem
                 return conj_first(rep, eth)
         for stem in cands:
             if stem in WORDS:  # cars -> horseless carriages
-                return pluralize_phrase(self.pick(WORDS[stem]))
-        if self.level >= 3 and low == "the" and self.rng.random() < 0.3:
+                return pluralize_phrase(self.pick(WORDS[stem], stem))
+        # -ing / -ed forms of known verbs: scrubbing -> scouring, wandered -> roamed
+        for suffix, fn in (("ing", ing), ("ed", past)):
+            if low.endswith(suffix) and len(low) > len(suffix) + 2:
+                base = low[:-len(suffix)]
+                stems = [base, base + "e"]
+                if len(base) > 2 and base[-1] == base[-2]:
+                    stems.append(base[:-1])  # stopped -> stop
+                if suffix == "ed" and base.endswith("i"):
+                    stems.append(base[:-1] + "y")  # tried -> try
+                for stem in stems:
+                    if stem in BASE_VERBS and stem in WORDS:
+                        return conj_first(self.pick(WORDS[stem], stem), fn)
+        if low == "the" and self.rng.random() < {4: 0.3, 5: 0.5}.get(self.level, 0):
             return "ye"
         return None
 
@@ -370,7 +464,7 @@ class Translator:
                         break
             if found:
                 key, size, idxs, plural = found
-                rep = self.pick(PHRASES[key])
+                rep = self.pick(PHRASES[key], " ".join(key))
                 if plural:
                     rep = pluralize_phrase(rep)
                 j = idxs[size - 1] + 1
@@ -475,11 +569,50 @@ class Translator:
         text = re.sub(r"([.!?]\s+['\"(]*)([a-z])", up, text)
         return text
 
+    def old_grammar(self, text):
+        """Level 3+: I do not know -> I know not, thou dost not care -> thou carest not."""
+        if self.level < 3:
+            return text
+
+        def plain(m):
+            subj, verb = m.group(1), m.group(2)
+            return f"{subj} {verb} not" if verb.lower() in self.verbs else m.group(0)
+
+        def thou(m):
+            verb = m.group(2)
+            return f"{m.group(1)} {est(verb)} not" if verb.lower() in self.verbs else m.group(0)
+
+        def third(m):
+            verb = m.group(2)
+            return f"{m.group(1)} {eth(verb)} not" if verb.lower() in self.verbs else m.group(0)
+
+        text = re.sub(r"\b(I|we|they|ye|We|They|Ye) do not ([a-z]+)\b", plain, text)
+        text = re.sub(r"\b([Tt]hou) dost not ([a-z]+)\b", thou, text)
+        text = re.sub(r"\b([Hh]e|[Ss]he|[Ii]t) (?:doth|does) not ([a-z]+)\b", third, text)
+        return text
+
+    def olde_spelling(self, text):
+        """Level 4+: sprinkle ye olde spellings (shoppe, olde, magick, call'd)."""
+        chance = {4: 0.45, 5: 0.75}.get(self.level, 0)
+        if not chance:
+            return text
+
+        def spell(m):
+            w = m.group(0)
+            if w.lower() in OLDE_SKIP or (w[0].isupper() and m.start() > 0) \
+                    or self.rng.random() >= chance:
+                return w
+            return olde_spell(w)
+
+        return re.sub(r"(?<!['-])\b[A-Za-z]+\b(?!['-])", spell, text)
+
     def flourish(self, text):
         if self.level <= 1:
             return text
-        p_open, p_close, p_excl = {2: (0.3, 0.3, 0.3), 3: (0.75, 0.65, 0.6)}.get(
-            self.level, (0.3, 0.3, 0.3))
+        cfg = LEVELS[self.level]
+        p_open, p_close, p_excl = cfg["open"], cfg["close"], cfg["excl"]
+        mids = SECTIONS.get("interjections", [])
+        stage = SECTIONS.get("stage", [])
         openers = SECTIONS.get("openers", [])
         q_openers = SECTIONS.get("question_openers", []) or openers
         closers = SECTIONS.get("closers", [])
@@ -491,11 +624,15 @@ class Translator:
                 return s
             m = re.match(r"^(.*?)([.!?]*)$", s, re.S)
             body, punct = m.group(1), m.group(2)
-            if len(re.findall(r"[A-Za-z']+", body)) < 3:
+            if len(re.findall(r"[A-Za-z']+", body)) < 3 and self.level < 5:
                 return s  # leave short bits like "Hey guys!" alone
             question = "?" in punct
+            # mid-sentence "verily" after the first comma
+            if mids and ", " in body and self.rng.random() < cfg["mid"]:
+                k = body.index(", ")
+                body = body[:k] + ", " + self.pick(mids) + "," + body[k + 1:]
             if self.rng.random() < p_close:
-                if self.level >= 3 and not question and self.rng.random() < 0.4:
+                if not question and self.rng.random() < cfg["insult"]:
                     body = body + ", thou " + make_insult(self.rng, bare=True)
                 else:
                     pool = q_closers if question else closers
@@ -514,6 +651,8 @@ class Translator:
             out = body + punct
             if "!" in punct and exclaims and self.rng.random() < p_excl:
                 out += " " + self.pick(exclaims)
+            if self.level >= 5 and stage and self.rng.random() < 0.3:
+                out += " " + self.pick(stage)
             return out
 
         lines = []
@@ -527,6 +666,8 @@ class Translator:
         letters = [c for c in text if c.isalpha()]
         SHOUTING = len(letters) > 3 and sum(c.isupper() for c in letters) > 0.7 * len(letters)
         text = self.translate_words(text)
+        text = self.old_grammar(text)
+        text = self.olde_spelling(text)
         text = self.flourish(text)
         text = self.fix_articles(text)
         text = self.fix_caps(text)
@@ -577,7 +718,7 @@ BANNER = r"""
 """
 
 HELP_LINES = """  Speak, and I shall make thee sound most medieval.
-  :1 :2 :3   change level (now {lvl})       :insult   hurl an insult
+  :1 to :5   change level (now {lvl})       :insult   hurl an insult
   :copy      auto-copy to clipboard ({cp})   :q        quit (or Ctrl+C)"""
 
 
@@ -598,9 +739,9 @@ def interactive(level, auto_copy, color):
         if cmd in (":q", ":quit", ":exit"):
             print(f"{g}Fare thee well, good traveller!{r}")
             return
-        if cmd in (":1", ":2", ":3"):
+        if cmd in (":1", ":2", ":3", ":4", ":5"):
             tr.level = int(cmd[1])
-            print(f"{d}  Level set to {tr.level}.{r}")
+            print(f"{d}  Level set to {tr.level} ({LEVEL_NAMES[tr.level]}).{r}")
             continue
         if cmd == ":copy":
             auto_copy = not auto_copy
@@ -628,8 +769,8 @@ def main():
         description="Turn modern text into silly medieval speech. "
                     "Run with no words for interactive mode.")
     ap.add_argument("text", nargs="*", help="words to translate")
-    ap.add_argument("-l", "--level", type=int, choices=[1, 2, 3], default=2,
-                    help="1 = word swaps only, 2 = normal (default), 3 = maximum olde")
+    ap.add_argument("-l", "--level", type=int, choices=[1, 2, 3, 4, 5], default=3,
+                    help="1 light, 2 normal, 3 thick (default), 4 ye olde, 5 unhinged")
     ap.add_argument("-c", "--copy", action="store_true", help="also copy the result to the clipboard")
     ap.add_argument("-n", "--times", type=int, default=1, help="give this many different versions")
     ap.add_argument("--insult", action="store_true", help="generate a random insult")
@@ -643,6 +784,10 @@ def main():
     rng = random.Random(args.seed)
 
     if args.update:
+        if (HERE.parent / "pyproject.toml").exists() and (HERE.parent / ".git").exists():
+            print("This copy runs from a git checkout, so it is already thy live code.")
+            print(f"To get others' changes: git -C \"{HERE.parent}\" pull")
+            return
         print("Summoning the newest scrolls from the ether...")
         cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "--quiet",
                "--disable-pip-version-check", DOWNLOAD_URL]

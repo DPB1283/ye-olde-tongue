@@ -41,7 +41,7 @@ To remove it, run `pip uninstall ye-olde-tongue`.
 ```
 medieval                          interactive mode: type a line, get it back medieval
 medieval how are you doing bro    translate the words after the command
-medieval -l 3 your car is ugly    level 1 = word swaps only, 2 = normal, 3 = unhinged
+medieval -l 5 your car is ugly    pick a level from 1 to 5 (see below)
 medieval -n 3 hello friend        three different random versions
 medieval -c i love pizza          also copy the result to the clipboard
 medieval --insult -n 5            five random insults
@@ -54,7 +54,17 @@ echo some text | medieval         translate piped text
 In PowerShell, put text with apostrophes in double quotes: `medieval "I don't know"`.
 Interactive mode doesn't have that problem.
 
-Interactive commands: `:1` `:2` `:3` change level, `:insult`, `:copy` toggle auto-copy, `:q` quit.
+## Levels
+
+| level | name | what it does |
+|---|---|---|
+| 1 | light | word swaps only |
+| 2 | normal | more swaps, a few "Hark!"s and "forsooth"s |
+| 3 | thick (default) | every word that can change does; old grammar: "I know not", "thou carest not" |
+| 4 | ye olde | adds old spellings (shoppe, magick, call'd) and "ye" for "the" |
+| 5 | unhinged | everything maxed: insults, mid-sentence "verily", *stage directions* |
+
+Interactive commands: `:1` to `:5` change level, `:insult`, `:copy` toggle auto-copy, `:q` quit.
 
 ## Add your own words
 
